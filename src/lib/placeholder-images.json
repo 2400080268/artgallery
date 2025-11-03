@@ -1,3 +1,70 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "A modern, spacious art gallery with large abstract paintings on white walls.",
+      "imageUrl": "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxhcnQlMjBnYWxsZXJ5fGVufDB8fHx8MTc2MjA1MTcxOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "art gallery"
+    },
+    {
+      "id": "artwork-1",
+      "description": "Abstract painting with a swirling mix of blues, golds, and whites.",
+      "imageUrl": "https://images.unsplash.com/photo-1541512416146-3cf58d6b27cc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxhYnN0cmFjdCUyMHBhaW50aW5nfGVufDB8fHx8MTc2MjA3Nzg4NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract painting"
+    },
+    {
+      "id": "artwork-2",
+      "description": "A bronze sculpture of a figure in a contemplative pose.",
+      "imageUrl": "https://images.unsplash.com/photo-1729461434184-baee7f1dfae6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxicm9uemUlMjBzY3VscHR1cmV8ZW58MHx8fHwxNzYyMTQ0MTU5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bronze sculpture"
+    },
+    {
+      "id": "artwork-3",
+      "description": "A black and white photograph of a dramatic city skyline at night.",
+      "imageUrl": "https://images.unsplash.com/photo-1677435116522-a4b749e6e932?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjaXR5JTIwcGhvdG9ncmFwaHxlbnwwfHx8fDE3NjIxNDQxNTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city photograph"
+    },
+    {
+      "id": "artwork-4",
+      "description": "Colorful digital art with geometric patterns and neon lights.",
+      "imageUrl": "https://images.unsplash.com/photo-1641984790242-d8aa477d306c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxkaWdpdGFsJTIwYXJ0fGVufDB8fHx8MTc2MjEyNzIwNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "digital art"
+    },
+    {
+      "id": "artwork-5",
+      "description": "Impressionist-style oil painting of a serene landscape with a lake.",
+      "imageUrl": "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxsYW5kc2NhcGUlMjBwYWludGluZ3xlbnwwfHx8fDE3NjIxNDQxNTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "landscape painting"
+    },
+    {
+      "id": "artwork-6",
+      "description": "A minimalist marble sculpture with clean lines and smooth curves.",
+      "imageUrl": "https://images.unsplash.com/photo-1582256990101-e3417f5168d9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYXJibGUlMjBzY3VscHR1cmV8ZW58MHx8fHwxNzYyMTQ0MTU5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "marble sculpture"
+    },
+    {
+      "id": "exhibition-1",
+      "description": "Poster for a modern art exhibition with bold typography and abstract shapes.",
+      "imageUrl": "https://images.unsplash.com/photo-1601893211509-81b6d03e46a0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxleGhpYml0aW9uJTIwcG9zdGVyfGVufDB8fHx8MTc2MjE0NDE1OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "exhibition poster"
+    },
+    {
+      "id": "exhibition-2",
+      "description": "Image for a Renaissance art exhibition featuring a classic portrait.",
+      "imageUrl": "https://images.unsplash.com/photo-1743963923725-75c4628a0ac4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxyZW5haXNzYW5jZSUyMHBvcnRyYWl0fGVufDB8fHx8MTc2MjEwMzA3NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "renaissance portrait"
+    },
+    {
+      "id": "exhibition-3",
+      "description": "Promotional image for a sculpture garden exhibition, showing sculptures outdoors.",
+      "imageUrl": "https://images.unsplash.com/photo-1761991235470-c0308178983a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzY3VscHR1cmUlMjBnYXJkZW58ZW58MHx8fHwxNzYyMTAxNTY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sculpture garden"
+    },
+    {
+      "id": "login-bg",
+      "description": "A softly lit, elegant museum hallway.",
+      "imageUrl": "https://images.unsplash.com/photo-1664786063715-ac3182f3bff8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtdXNldW0lMjBpbnRlcmlvcnxlbnwwfHx8fDE3NjIxNDQxNTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "museum interior"
+    }
+  ]
 }

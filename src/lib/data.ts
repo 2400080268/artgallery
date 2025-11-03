@@ -1,0 +1,88 @@
+import type { Artwork, Exhibition } from './types';
+
+export const mockArtworks: Artwork[] = [
+  {
+    id: '1',
+    title: 'Chromatic Dreams',
+    artist: 'Evelyn Reed',
+    description: 'A vibrant exploration of color and emotion, this large-scale abstract painting uses a dynamic palette to evoke a sense of wonder and movement.',
+    price: 2500,
+    category: 'Painting',
+    imageId: 'artwork-1',
+  },
+  {
+    id: '2',
+    title: 'The Thinker\'s Echo',
+    artist: 'Marcus Thorne',
+    description: 'A modern reinterpretation of classic sculpture, this bronze piece captures the essence of deep thought and introspection in a fluid, abstract form.',
+    price: 7800,
+    category: 'Sculpture',
+    imageId: 'artwork-2',
+  },
+  {
+    id: '3',
+    title: 'Metropolis at Midnight',
+    artist: 'Lena Petrova',
+    description: 'This striking black and white photograph captures the soul of a city that never sleeps, with light trails and stark architecture creating a timeless image.',
+    price: 1200,
+    category: 'Photography',
+    imageId: 'artwork-3',
+  },
+  {
+    id: '4',
+    title: 'Neon Grid',
+    artist: 'CygnusX1',
+    description: 'A mesmerizing piece of digital art that plays with geometric precision and a pulsating neon color scheme, representing the interconnectedness of our digital lives.',
+    price: 950,
+    category: 'Digital Art',
+    imageId: 'artwork-4',
+  },
+  {
+    id: '5',
+    title: 'Serenity Lake',
+    artist: 'Arthur Monet',
+    description: 'An impressionist-style oil painting that beautifully captures the tranquil light of dawn over a serene lake, surrounded by lush foliage.',
+    price: 3200,
+    category: 'Painting',
+    imageId: 'artwork-5',
+  },
+  {
+    id: '6',
+    title: 'Continuum',
+    artist: 'Isla Stone',
+    description: 'A minimalist sculpture carved from a single block of white marble. Its clean lines and impossible curves explore the concept of infinity.',
+    price: 15000,
+    category: 'Sculpture',
+    imageId: 'artwork-6',
+  },
+];
+
+export const mockExhibitions: Exhibition[] = [
+  {
+    id: 'ex1',
+    title: 'Future Forward: Art in the Digital Age',
+    description: 'Explore the boundaries of art and technology with groundbreaking works from digital artists who are redefining the canvas.',
+    startDate: '2024-09-01',
+    endDate: '2024-10-15',
+    imageId: 'exhibition-1',
+    featuredArtists: ['CygnusX1', 'Lena Petrova'],
+  },
+  {
+    id: 'ex2',
+    title: 'Echoes of the Renaissance',
+    description: 'A curated collection of contemporary pieces inspired by the masters of the Renaissance, blending classical techniques with modern perspectives.',
+    startDate: '2024-10-20',
+    endDate: '2024-11-30',
+    imageId: 'exhibition-2',
+    featuredArtists: ['Arthur Monet', 'Marcus Thorne'],
+  },
+  {
+    id: 'ex3',
+    title: 'Material World: A Study in Sculpture',
+    description: 'From bronze to marble, this exhibition celebrates the diverse materials and forms of modern sculpture.',
+    startDate: '2024-12-05',
+    endDate: '2025-01-20',
+    imageId: 'exhibition-3',
+    featuredArtists: ['Isla Stone', 'Marcus Thorne'],
+  },
+];
