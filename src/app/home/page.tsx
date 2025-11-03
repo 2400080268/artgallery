@@ -28,7 +28,7 @@ export default function HomePage() {
     if (isProfileLoading) {
       return <Skeleton className="h-12 w-96" />;
     }
-    if (userProfile) {
+    if (userProfile && userProfile.username) {
       return (
         <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl tracking-wider drop-shadow-lg">
           Welcome, {userProfile.username}
