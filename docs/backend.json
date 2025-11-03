@@ -1,0 +1,290 @@
+{
+  "entities": {
+    "Artwork": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Artwork",
+      "type": "object",
+      "description": "Represents a piece of art in the gallery.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the artwork."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the artwork."
+        },
+        "artistId": {
+          "type": "string",
+          "description": "Reference to the Artist who created the artwork. (Relationship: Artist 1:N Artwork)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the artwork."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the artwork (e.g., painting, sculpture)."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the artwork."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image representing the artwork.",
+          "format": "uri"
+        },
+        "exhibitionIds": {
+          "type": "array",
+          "description": "References to Exhibitions where this artwork is displayed. (Relationship: Exhibition N:N Artwork)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "artistId",
+        "description",
+        "category",
+        "price",
+        "imageUrl"
+      ]
+    },
+    "Artist": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Artist",
+      "type": "object",
+      "description": "Represents an artist who creates artwork.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the artist."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the artist."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Biography of the artist."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Contact email address of the artist.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "bio",
+        "contactEmail"
+      ]
+    },
+    "Exhibition": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Exhibition",
+      "type": "object",
+      "description": "Represents an art exhibition.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the exhibition."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the exhibition."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the exhibition."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date of the exhibition.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "End date of the exhibition.",
+          "format": "date-time"
+        },
+        "curatorId": {
+          "type": "string",
+          "description": "Reference to the Curator who organized the exhibition. (Relationship: Curator 1:N Exhibition)"
+        },
+        "artworkIds": {
+          "type": "array",
+          "description": "References to Artworks displayed in the exhibition. (Relationship: Exhibition N:N Artwork)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "startDate",
+        "endDate",
+        "curatorId"
+      ]
+    },
+    "Curator": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Curator",
+      "type": "object",
+      "description": "Represents a curator who organizes art exhibitions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the curator."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the curator."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Biography of the curator."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Contact email address of the curator.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "bio",
+        "contactEmail"
+      ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile in the art gallery website.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (e.g., Visitor, Artist, Curator, Admin)."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "role"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile data. This path ensures that only the user can access their own profile data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/artworks/{artworkId}",
+        "definition": {
+          "entityName": "Artwork",
+          "schema": {
+            "$ref": "#/backend/entities/Artwork"
+          },
+          "description": "Stores artwork data. Includes denormalized 'artistId' for authorization independence.",
+          "params": [
+            {
+              "name": "artworkId",
+              "description": "The unique identifier for the artwork."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/artists/{artistId}",
+        "definition": {
+          "entityName": "Artist",
+          "schema": {
+            "$ref": "#/backend/entities/Artist"
+          },
+          "description": "Stores artist data.",
+          "params": [
+            {
+              "name": "artistId",
+              "description": "The unique identifier for the artist."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/exhibitions/{exhibitionId}",
+        "definition": {
+          "entityName": "Exhibition",
+          "schema": {
+            "$ref": "#/backend/entities/Exhibition"
+          },
+          "description": "Stores exhibition data. Includes denormalized 'curatorId' for authorization independence.",
+          "params": [
+            {
+              "name": "exhibitionId",
+              "description": "The unique identifier for the exhibition."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/curators/{curatorId}",
+        "definition": {
+          "entityName": "Curator",
+          "schema": {
+            "$ref": "#/backend/entities/Curator"
+          },
+          "description": "Stores curator data.",
+          "params": [
+            {
+              "name": "curatorId",
+              "description": "The unique identifier for the curator."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the art gallery application, 'Artevo Gallery', with a focus on role-based access control and data integrity. User profiles are stored in `/users/{userId}`. The `Artwork`, `Artist`, `Exhibition`, and `Curator` entities are stored in top-level collections. The structure leverages path-based ownership and denormalization to ensure authorization independence, simplifying security rules and enabling atomic operations. Specifically, exhibitions include a denormalized curatorId to make querying exhibitions curated by a specific curator efficient and secure. Artwork includes a denormalized artistId for similar reasons. All user-owned data is structured under `/users/{userId}`.\n\n**Authorization Independence:** Achieved through denormalization.  For instance, the curatorId is stored within the Exhibition document, eliminating the need for `get()` calls to the Curator document to authorize access to an Exhibition. Similarly, artwork stores the artistId. This simplifies security rules and allows atomic operations.\n\n**QAPs (Rules are not Filters):** The segregation of user data into `/users/{userId}` allows for secure `list` operations. Curator information, exhibitions and art are in top-level collections, and can be queried efficiently. The security rules can easily enforce that only the curator can modify their exhibitions and only the admin can modify curators."
+  }
+}
