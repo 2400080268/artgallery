@@ -17,3 +17,15 @@ export interface Exhibition {
   imageId: string;
   featuredArtists: string[];
 }
+
+export interface Order {
+  id: string;
+  userId: string;
+  artworkId: string;
+  artworkTitle: string;
+  artworkPrice: number;
+  orderDate: string; // ISO 8601 format
+  status: 'Processing' | 'Shipped' | 'Delivered';
+}
+
+    

@@ -4,6 +4,7 @@
  *
  * Data Structure:
  * - /users/{userId}: Stores user profile data, accessible only by the user.
+ * - /users/{userId}/orders/{orderId}: Stores a user's orders.
  * - /artworks/{artworkId}: Stores artwork data, publicly readable but writable only by the artist who owns the artwork.
  * - /artists/{artistId}: Stores artist data, publicly readable.
  * - /exhibitions/{exhibitionId}: Stores exhibition data, publicly readable but writable only by the curator who owns the exhibition.
@@ -11,6 +12,7 @@
  *
  * Key Security Decisions:
  * - User profiles are strictly private and accessible only to the authenticated user.
+ * - User orders are private and only accessible to the user who owns them.
  * - Public read access is granted to artworks, artists, exhibitions, and curators.
  * - Write access to artworks is restricted to the artist who created the artwork.
  * - Write access to exhibitions is restricted to the curator who organized the exhibition.
@@ -22,22 +24,19 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
     /**
      * @description Enforces user-ownership for user profiles.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user creates their own profile.
-     * @allow (get, update, delete) - Authenticated user accesses their own profile.
-     * @deny (create) - Authenticated user attempts to create a profile for another user.
-     * @deny (get, update, delete) - Authenticated user attempts to access another user's profile.
-     * @principle Enforces document ownership for reads and writes. Validates relational integrity between path and document data.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
       function isExistingOwner(userId) {
           return isOwner(userId) && resource != null;
       }
@@ -47,40 +46,39 @@ service cloud.firestore {
       allow list: if false;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Enforces user-ownership for orders.
+       * @path /users/{userId}/orders/{orderId}
+       */
+      match /orders/{orderId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
+        allow update, delete: if false;
+      }
     }
 
     /**
      * @description Allows public read access to artworks and restricts write access to the artist who created the artwork.
      * @path /artworks/{artworkId}
-     * @allow (get, list) - Anyone can read artwork data.
-     * @allow (create) - Authenticated user creates artwork and the artistId matches their user ID.
-     * @allow (update, delete) - Authenticated user updates or deletes artwork where the artistId matches their user ID.
-     * @deny (create, update, delete) - Authenticated user attempts to modify artwork they don't own.
-     * @principle Allows public read access with owner-only writes. Validates that the incoming `artistId` on create matches the authenticated user's ID. Enforces document ownership for writes.
      */
     match /artworks/{artworkId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      function isOwner(artistId) {
+      function isArtistOwner(artistId) {
         return isSignedIn() && request.auth.uid == artistId;
       }
 
-      function isExistingOwner(artistId) {
-        return isOwner(artistId) && resource != null && resource.data.artistId == request.auth.uid;
+      function isExistingArtistOwner(artistId) {
+        return isArtistOwner(artistId) && resource != null && resource.data.artistId == request.auth.uid;
       }
       allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.artistId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.artistId);
-      allow delete: if isExistingOwner(resource.data.artistId);
+      allow update: if isExistingArtistOwner(resource.data.artistId);
+      allow delete: if isExistingArtistOwner(resource.data.artistId);
     }
 
     /**
      * @description Allows public read access to artists.
      * @path /artists/{artistId}
-     * @allow (get, list) - Anyone can read artist data.
-     * @deny (create, update, delete) - No one can create, update, or delete artist data through client-side rules.
-     * @principle Allows public read access, with no write access.
      */
     match /artists/{artistId} {
       allow get, list: if true;
@@ -90,37 +88,25 @@ service cloud.firestore {
     /**
      * @description Allows public read access to exhibitions and restricts write access to the curator who organized the exhibition.
      * @path /exhibitions/{exhibitionId}
-     * @allow (get, list) - Anyone can read exhibition data.
-     * @allow (create) - Authenticated user creates an exhibition and the curatorId matches their user ID.
-     * @allow (update, delete) - Authenticated user updates or deletes exhibitions where the curatorId matches their user ID.
-     * @deny (create, update, delete) - Authenticated user attempts to modify exhibitions they don't own.
-     * @principle Allows public read access with owner-only writes. Validates that the incoming `curatorId` on create matches the authenticated user's ID. Enforces document ownership for writes.
      */
     match /exhibitions/{exhibitionId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(curatorId) {
+      function isCuratorOwner(curatorId) {
         return isSignedIn() && request.auth.uid == curatorId;
       }
 
-      function isExistingOwner(curatorId) {
-        return isOwner(curatorId) && resource != null && resource.data.curatorId == request.auth.uid;
+      function isExistingCuratorOwner(curatorId) {
+        return isCuratorOwner(curatorId) && resource != null && resource.data.curatorId == request.auth.uid;
       }
 
       allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.curatorId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.curatorId);
-      allow delete: if isExistingOwner(resource.data.curatorId);
+      allow update: if isExistingCuratorOwner(resource.data.curatorId);
+      allow delete: if isExistingCuratorOwner(resource.data.curatorId);
     }
 
     /**
      * @description Allows public read access to curators.
      * @path /curators/{curatorId}
-     * @allow (get, list) - Anyone can read curator data.
-     * @deny (create, update, delete) - No one can create, update, or delete curator data through client-side rules.
-     * @principle Allows public read access, with no write access.
      */
     match /curators/{curatorId} {
       allow get, list: if true;
@@ -128,3 +114,4 @@ service cloud.firestore {
     }
   }
 }
+    

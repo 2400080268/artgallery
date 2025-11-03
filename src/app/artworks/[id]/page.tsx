@@ -1,18 +1,53 @@
+'use client';
+
 import Image from 'next/image';
 import { mockArtworks } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ShoppingCart, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useUser, useFirestore, useAuth } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export default function ArtworkDetailPage({ params }: { params: { id: string } }) {
   const artwork = mockArtworks.find((art) => art.id === params.id);
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
 
   if (!artwork) {
     notFound();
   }
+
+  const handleOrder = async () => {
+    if (!user || !firestore) {
+      router.push('/login');
+      return;
+    }
+
+    const orderData = {
+      userId: user.uid,
+      artworkId: artwork.id,
+      artworkTitle: artwork.title,
+      artworkPrice: artwork.price,
+      orderDate: new Date().toISOString(),
+      status: 'Processing' as const,
+    };
+
+    const ordersCollection = collection(firestore, 'users', user.uid, 'orders');
+    addDocumentNonBlocking(ordersCollection, orderData)
+
+    toast({
+      title: 'Order Successful!',
+      description: `Your order for "${artwork.title}" has been placed and will be delivered soon.`,
+    });
+  };
 
   const image = PlaceHolderImages.find((img) => img.id === artwork.imageId);
 
@@ -47,9 +82,9 @@ export default function ArtworkDetailPage({ params }: { params: { id: string } }
               <p className="text-sm text-muted-foreground">Price</p>
               <p className="text-4xl font-bold text-primary">${artwork.price.toLocaleString()}</p>
             </div>
-            <Button size="lg" className="w-full sm:w-auto text-lg font-bold">
+            <Button size="lg" className="w-full sm:w-auto text-lg font-bold" onClick={handleOrder}>
               <ShoppingCart className="mr-2 h-5 w-5" />
-              Buy Now
+              Order Now
             </Button>
           </div>
         </div>
@@ -57,3 +92,5 @@ export default function ArtworkDetailPage({ params }: { params: { id: string } }
     </div>
   );
 }
+
+    

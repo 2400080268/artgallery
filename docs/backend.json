@@ -204,6 +204,57 @@
         "age",
         "phoneNumber"
       ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents a user's order of an artwork.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who placed the order."
+        },
+        "artworkId": {
+          "type": "string",
+          "description": "The ID of the artwork that was ordered."
+        },
+        "artworkTitle": {
+          "type": "string",
+          "description": "The title of the artwork."
+        },
+        "artworkPrice": {
+          "type": "number",
+          "description": "The price of the artwork at the time of order."
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "The date and time the order was placed.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the order.",
+          "enum": [
+            "Processing",
+            "Shipped",
+            "Delivered"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "artworkId",
+        "artworkTitle",
+        "artworkPrice",
+        "orderDate",
+        "status"
+      ]
     }
   },
   "auth": {
@@ -226,6 +277,26 @@
             {
               "name": "userId",
               "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores user order data as a subcollection of the user. This ensures a user can only access their own orders.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier for the order."
             }
           ]
         }
@@ -295,6 +366,8 @@
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support the art gallery application, 'Artevo Gallery', with a focus on role-based access control and data integrity. User profiles are stored in `/users/{userId}`. The `Artwork`, `Artist`, `Exhibition`, and `Curator` entities are stored in top-level collections. The structure leverages path-based ownership and denormalization to ensure authorization independence, simplifying security rules and enabling atomic operations. Specifically, exhibitions include a denormalized curatorId to make querying exhibitions curated by a specific curator efficient and secure. Artwork includes a denormalized artistId for similar reasons. All user-owned data is structured under `/users/{userId}`.\n\n**Authorization Independence:** Achieved through denormalization.  For instance, the curatorId is stored within the Exhibition document, eliminating the need for `get()` calls to the Curator document to authorize access to an Exhibition. Similarly, artwork stores the artistId. This simplifies security rules and allows atomic operations.\n\n**QAPs (Rules are not Filters):** The segregation of user data into `/users/{userId}` allows for secure `list` operations. Curator information, exhibitions and art are in top-level collections, and can be queried efficiently. The security rules can easily enforce that only the curator can modify their exhibitions and only the admin can modify curators."
+    "reasoning": "The Firestore data structure is designed to support the art gallery application, 'Artevo Gallery', with a focus on role-based access control and data integrity. User profiles are stored in `/users/{userId}`. Orders are stored as a subcollection under each user at `/users/{userId}/orders/{orderId}` to ensure that users can only query their own orders. The `Artwork`, `Artist`, `Exhibition`, and `Curator` entities are stored in top-level collections. The structure leverages path-based ownership and denormalization to ensure authorization independence, simplifying security rules and enabling atomic operations. Specifically, exhibitions include a denormalized curatorId to make querying exhibitions curated by a specific curator efficient and secure. Artwork includes a denormalized artistId for similar reasons. All user-owned data is structured under `/users/{userId}`.\n\n**Authorization Independence:** Achieved through denormalization. For instance, the curatorId is stored within the Exhibition document, eliminating the need for `get()` calls to the Curator document to authorize access to an Exhibition. Similarly, artwork stores the artistId. This simplifies security rules and allows atomic operations.\n\n**QAPs (Rules are not Filters):** The segregation of user data into `/users/{userId}` allows for secure `list` operations for user-specific data like orders. Curator information, exhibitions and art are in top-level collections, and can be queried efficiently. The security rules can easily enforce that only the curator can modify their exhibitions and only the admin can modify curators."
   }
 }
+
+    
