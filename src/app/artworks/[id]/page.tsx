@@ -15,8 +15,7 @@ import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import React from 'react';
 
 export default function ArtworkDetailPage({ params }: { params: { id: string } }) {
-  const resolvedParams = React.use(Promise.resolve(params));
-  const artwork = mockArtworks.find((art) => art.id === resolvedParams.id);
+  const artwork = mockArtworks.find((art) => art.id === params.id);
   const { user } = useUser();
   const firestore = useFirestore();
   const auth = useAuth();
