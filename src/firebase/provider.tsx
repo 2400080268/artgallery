@@ -2,9 +2,10 @@
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { Firestore } from 'firebase/firestore';
+import { Firestore, doc, getDoc, setDoc } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged } from 'firebase/auth';
-import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
+import { setDocumentNonBlocking } from './non-blocking-updates';
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -53,6 +54,43 @@ export interface UserHookResult { // Renamed from UserAuthHookResult for consist
 export const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
 
 /**
+ * Creates a user profile document in Firestore if one doesn't already exist.
+ * This is triggered right after a user signs up and their auth state is first confirmed.
+ */
+const createUserProfileOnFirstLogin = async (firestore: Firestore, user: User) => {
+  const userRef = doc(firestore, 'users', user.uid);
+  const userDoc = await getDoc(userRef);
+
+  if (!userDoc.exists()) {
+    // New user, let's create their profile from localStorage data
+    const pendingProfileRaw = localStorage.getItem('pending_user_profile');
+    if (pendingProfileRaw) {
+      try {
+        const pendingProfile = JSON.parse(pendingProfileRaw);
+        const profileData = {
+          id: user.uid,
+          username: pendingProfile.username,
+          email: pendingProfile.email,
+          role: pendingProfile.role,
+        };
+
+        // Use the non-blocking fire-and-forget write operation
+        setDocumentNonBlocking(userRef, profileData, { merge: false });
+
+        // Clean up localStorage
+        localStorage.removeItem('pending_user_profile');
+
+      } catch (e) {
+        console.error("Failed to create user profile:", e);
+        // Clean up localStorage even if there's an error
+        localStorage.removeItem('pending_user_profile');
+      }
+    }
+  }
+};
+
+
+/**
  * FirebaseProvider manages and provides Firebase services and user authentication state.
  */
 export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
@@ -69,8 +107,8 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
   // Effect to subscribe to Firebase auth state changes
   useEffect(() => {
-    if (!auth) { // If no Auth service instance, cannot determine user state
-      setUserAuthState({ user: null, isUserLoading: false, userError: new Error("Auth service not provided.") });
+    if (!auth || !firestore) { // If no Auth service instance, cannot determine user state
+      setUserAuthState({ user: null, isUserLoading: false, userError: new Error("Auth or Firestore service not provided.") });
       return;
     }
 
@@ -80,6 +118,10 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       auth,
       (firebaseUser) => { // Auth state determined
         setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+        if (firebaseUser) {
+          // User is signed in. Check if we need to create a profile document.
+          createUserProfileOnFirstLogin(firestore, firebaseUser);
+        }
       },
       (error) => { // Auth listener error
         console.error("FirebaseProvider: onAuthStateChanged error:", error);
@@ -87,7 +129,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       }
     );
     return () => unsubscribe(); // Cleanup
-  }, [auth]); // Depends on the auth instance
+  }, [auth, firestore]); // Depends on the auth instance
 
   // Memoize the context value
   const contextValue = useMemo((): FirebaseContextState => {

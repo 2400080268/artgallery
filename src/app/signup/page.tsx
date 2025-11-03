@@ -17,16 +17,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useAuth, setDocumentNonBlocking } from '@/firebase';
-import { doc, getFirestore } from 'firebase/firestore';
-import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { useAuth } from '@/firebase';
+import { initiateEmailSignUp }from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { FormEvent, useState } from 'react';
 
 export default function SignupPage() {
   const auth = useAuth();
-  const firestore = getFirestore(auth.app);
   const router = useRouter();
   const { toast } = useToast();
   const [role, setRole] = useState('enthusiast');
@@ -38,13 +36,15 @@ export default function SignupPage() {
     const password = event.currentTarget.password.value;
 
     try {
+      // Store user details for onAuthStateChanged to pick up
+      localStorage.setItem('pending_user_profile', JSON.stringify({
+        username: name,
+        email: email,
+        role: role,
+      }));
+
       // Create user
       initiateEmailSignUp(auth, email, password);
-
-      // We can't get the user immediately, so we'll rely on onAuthStateChanged
-      // to create the user profile. This part of the logic will be handled
-      // in a component that has access to the user object after login.
-      // For now, we just redirect.
 
       toast({
         title: 'Account Created!',
@@ -52,6 +52,7 @@ export default function SignupPage() {
       });
       router.push('/home');
     } catch (error: any) {
+      localStorage.removeItem('pending_user_profile');
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
