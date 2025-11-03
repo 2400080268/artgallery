@@ -12,9 +12,11 @@ import { useUser, useFirestore, useAuth } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import React from 'react';
 
 export default function ArtworkDetailPage({ params }: { params: { id: string } }) {
-  const artwork = mockArtworks.find((art) => art.id === params.id);
+  const resolvedParams = React.use(Promise.resolve(params));
+  const artwork = mockArtworks.find((art) => art.id === resolvedParams.id);
   const { user } = useUser();
   const firestore = useFirestore();
   const auth = useAuth();
@@ -92,5 +94,3 @@ export default function ArtworkDetailPage({ params }: { params: { id: string } }
     </div>
   );
 }
-
-    
