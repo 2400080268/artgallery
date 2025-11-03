@@ -1,7 +1,7 @@
 // @ts-nocheck
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react-dom';
 import { getArtworkRecommendations, type RecommendationState } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -32,7 +32,7 @@ function SubmitButton() {
 
 export function AiCurator() {
   const initialState: RecommendationState = {};
-  const [state, dispatch] = useFormState(getArtworkRecommendations, initialState);
+  const [state, dispatch] = useActionState(getArtworkRecommendations, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
