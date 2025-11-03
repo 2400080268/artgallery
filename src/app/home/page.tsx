@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -6,9 +8,39 @@ import { ArtworkCard } from '@/components/artwork-card';
 import { ExhibitionCard } from '@/components/exhibition-card';
 import { AiCurator } from '@/components/ai-curator';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function HomePage() {
   const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-1');
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userProfileRef);
+
+  const WelcomeMessage = () => {
+    if (isProfileLoading) {
+      return <Skeleton className="h-12 w-96" />;
+    }
+    if (userProfile) {
+      return (
+        <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl tracking-wider drop-shadow-lg">
+          Welcome, {userProfile.username}
+        </h1>
+      );
+    }
+    return (
+      <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl tracking-wider drop-shadow-lg">
+        Art that Speaks
+      </h1>
+    );
+  };
 
   return (
     <div className="flex flex-col">
@@ -25,9 +57,7 @@ export default function HomePage() {
           />
         )}
         <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-center p-4">
-          <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl tracking-wider drop-shadow-lg">
-            Art that Speaks
-          </h1>
+          <WelcomeMessage />
           <p className="mt-4 max-w-2xl text-lg md:text-xl text-primary-foreground/90">
             Experience a new dimension of art. Explore curated collections, discover emerging artists, and find the perfect piece to inspire your world.
           </p>

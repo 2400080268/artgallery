@@ -34,6 +34,8 @@ export default function SignupPage() {
     const name = event.currentTarget.username.value;
     const email = event.currentTarget.email.value;
     const password = event.currentTarget.password.value;
+    const age = event.currentTarget.age.value;
+    const phoneNumber = event.currentTarget.phoneNumber.value;
 
     try {
       // Store user details for onAuthStateChanged to pick up
@@ -41,6 +43,8 @@ export default function SignupPage() {
         username: name,
         email: email,
         role: role,
+        age: parseInt(age, 10),
+        phoneNumber: phoneNumber,
       }));
 
       // Create user
@@ -84,6 +88,16 @@ export default function SignupPage() {
                 placeholder="m@example.com"
                 required
               />
+            </div>
+             <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="age">Age</Label>
+                <Input id="age" type="number" placeholder="25" required />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <Input id="phoneNumber" type="tel" placeholder="123-456-7890" required />
+              </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>

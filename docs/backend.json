@@ -186,13 +186,23 @@
         "role": {
           "type": "string",
           "description": "Role of the user (e.g., Visitor, Artist, Curator, Admin)."
+        },
+        "age": {
+          "type": "number",
+          "description": "Age of the user."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the user."
         }
       },
       "required": [
         "id",
         "username",
         "email",
-        "role"
+        "role",
+        "age",
+        "phoneNumber"
       ]
     }
   },

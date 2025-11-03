@@ -72,6 +72,8 @@ const createUserProfileOnFirstLogin = async (firestore: Firestore, user: User) =
           username: pendingProfile.username,
           email: pendingProfile.email,
           role: pendingProfile.role,
+          age: pendingProfile.age,
+          phoneNumber: pendingProfile.phoneNumber,
         };
 
         // Use the non-blocking fire-and-forget write operation

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Palette, Menu, LogOut } from 'lucide-react';
+import { Palette, Menu, LogOut, User as UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -37,10 +37,18 @@ export function Header() {
     }
     if (user) {
       return (
-        <Button onClick={handleLogout} variant="ghost">
-          <LogOut className="mr-2 h-4 w-4" />
-          Logout
-        </Button>
+        <>
+          <Button asChild variant="ghost">
+            <Link href="/profile">
+              <UserIcon className="mr-2 h-4 w-4" />
+              Profile
+            </Link>
+          </Button>
+          <Button onClick={handleLogout} variant="ghost">
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+          </Button>
+        </>
       );
     }
     return (
@@ -61,10 +69,18 @@ export function Header() {
     }
     if (user) {
       return (
-        <Button onClick={handleLogout} className='w-full'>
-          <LogOut className="mr-2 h-4 w-4" />
-          Logout
-        </Button>
+        <>
+           <Button asChild variant="secondary" className='w-full'>
+            <Link href="/profile">
+              <UserIcon className="mr-2 h-4 w-4" />
+              Profile
+            </Link>
+          </Button>
+          <Button onClick={handleLogout} className='w-full'>
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+          </Button>
+        </>
       );
     }
     return (
