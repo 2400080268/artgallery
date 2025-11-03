@@ -12,10 +12,16 @@ import { useUser, useFirestore, useAuth } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 export default function ArtworkDetailPage({ params }: { params: { id: string } }) {
-  const artwork = mockArtworks.find((art) => art.id === params.id);
+  // Safely handle params in a client component to avoid Next.js promise-related errors.
+  const [artworkId, setArtworkId] = useState<string | null>(null);
+  useEffect(() => {
+    setArtworkId(params.id);
+  }, [params.id]);
+
+  const artwork = artworkId ? mockArtworks.find((art) => art.id === artworkId) : null;
   const { user } = useUser();
   const firestore = useFirestore();
   const auth = useAuth();
@@ -23,7 +29,13 @@ export default function ArtworkDetailPage({ params }: { params: { id: string } }
   const { toast } = useToast();
 
   if (!artwork) {
-    notFound();
+    // Let's show a loading state or a not found message if the ID is not resolved yet or artwork is not found
+    // `notFound()` can be called if artworkId is resolved but no artwork is found
+    if (artworkId && !artwork) {
+      notFound();
+    }
+    // You can return a loading spinner here while artworkId is null
+    return <div>Loading...</div>;
   }
 
   const handleOrder = async () => {
