@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Palette, Menu } from 'lucide-react';
+import { Palette, Menu, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -9,21 +9,80 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 
 const navLinks = [
   { href: '/gallery', label: 'Gallery' },
-  { href: '/#exhibitions', label: 'Exhibitions' },
-  { href: '/#ai-curator', label: 'AI Curator' },
+  { href: '/home#exhibitions', label: 'Exhibitions' },
+  { href: '/home#ai-curator', label: 'AI Curator' },
 ];
 
 export function Header() {
   const isMobile = useIsMobile();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
+
+  const AuthButtons = () => {
+    if (isUserLoading) {
+      return null;
+    }
+    if (user) {
+      return (
+        <Button onClick={handleLogout} variant="ghost">
+          <LogOut className="mr-2 h-4 w-4" />
+          Logout
+        </Button>
+      );
+    }
+    return (
+      <>
+        <Button asChild variant="ghost">
+          <Link href="/login">Login</Link>
+        </Button>
+        <Button asChild>
+          <Link href="/signup">Sign Up</Link>
+        </Button>
+      </>
+    );
+  };
+  
+  const MobileAuthButtons = () => {
+    if (isUserLoading) {
+      return null;
+    }
+    if (user) {
+      return (
+        <Button onClick={handleLogout} className='w-full'>
+          <LogOut className="mr-2 h-4 w-4" />
+          Logout
+        </Button>
+      );
+    }
+    return (
+      <>
+        <Button asChild variant="secondary" className='w-full'>
+          <Link href="/login">Login</Link>
+        </Button>
+        <Button asChild className='w-full'>
+          <Link href="/signup">Sign Up</Link>
+        </Button>
+      </>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
-        <Link href="/" className="mr-6 flex items-center space-x-2">
+        <Link href="/home" className="mr-6 flex items-center space-x-2">
           <Palette className="h-6 w-6 text-primary" />
           <span className="font-bold font-headline text-lg tracking-wide">
             Artevo Gallery
@@ -40,7 +99,7 @@ export function Header() {
               </SheetTrigger>
               <SheetContent side="right">
                 <nav className="flex flex-col gap-6 text-lg font-medium mt-8">
-                <Link href="/" className="flex items-center space-x-2 mb-4">
+                <Link href="/home" className="flex items-center space-x-2 mb-4">
                   <Palette className="h-6 w-6 text-primary" />
                   <span className="font-bold font-headline text-lg tracking-wide">
                     Artevo Gallery
@@ -56,12 +115,7 @@ export function Header() {
                     </Link>
                   ))}
                   <div className="flex flex-col gap-4 pt-8">
-                     <Button asChild variant="secondary">
-                        <Link href="/login">Login</Link>
-                      </Button>
-                      <Button asChild>
-                        <Link href="/signup">Sign Up</Link>
-                      </Button>
+                    <MobileAuthButtons />
                   </div>
                 </nav>
               </SheetContent>
@@ -81,12 +135,7 @@ export function Header() {
               ))}
             </nav>
             <div className="flex items-center gap-4">
-              <Button asChild variant="ghost">
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/signup">Sign Up</Link>
-              </Button>
+              <AuthButtons />
             </div>
           </>
         )}
